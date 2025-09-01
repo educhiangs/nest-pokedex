@@ -23,6 +23,24 @@ npm i -g @nest/cli
 docker-compose up -d
 ```
 
+5. Clonar el archivo `.env.template` y renombrar el archivo a `.env`
+
+6. Llenar las variables de entornos definidas en el archivo `.env`
+
+7. Ejecutar la aplicaion con dev:
+
+```
+yarn start:dev
+
+```
+
+8. Reconstruir la base de datos con la semilla
+
+```
+http://localhost:3000/api/v2/seed
+
+```
+
 ## Stack usado
 
 - MongoDB
