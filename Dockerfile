@@ -29,8 +29,8 @@ RUN yarn install --production
 COPY --from=builder /var/www/pokedex/dist ./dist
 
 # Copiar .env
-COPY .env .env
+# COPY .env .env
 
-EXPOSE 3000
+# EXPOSE 3000
 
 CMD ["node", "dist/main"]
