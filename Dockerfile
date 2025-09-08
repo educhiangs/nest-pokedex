@@ -1,4 +1,4 @@
-# Stage de desarrollo
+# Stage de desarrollo (build)
 FROM node:20-alpine3.20 AS development
 
 WORKDIR /usr/src/app
@@ -6,18 +6,18 @@ WORKDIR /usr/src/app
 # Copiar archivos de dependencias
 COPY package.json yarn.lock ./
 
-# Instalar todas las dependencias
+# Instalar todas las dependencias (incluye devDependencies)
 RUN yarn install
 
 # Copiar todo el código
 COPY . .
 
-# Exponer el puerto
-# EXPOSE 3000
+# Compilar el proyecto NestJS
+RUN yarn build
 
-# Comando para desarrollo
+# Puedes dejar un CMD para debug si lo usas como contenedor dev
 # CMD ["yarn", "start:dev"]
-CMD ["node", "dist/main"]
+
 
 # Stage de producción
 FROM node:20-alpine3.20 AS production
@@ -29,9 +29,11 @@ COPY package.json yarn.lock ./
 # Instalar solo dependencias de producción
 RUN yarn install --production
 
-# Copiar el código compilado desde el stage de desarrollo
+# Copiar el código compilado desde el stage de build
 COPY --from=development /usr/src/app/dist ./dist
 
-# EXPOSE 3000
+# Exponer el puerto
+EXPOSE 3000
 
+# Comando final
 CMD ["node", "dist/main"]
