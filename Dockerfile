@@ -1,18 +1,24 @@
-# Stage de producción
-FROM node:20-alpine3.20 AS production
+FROM node:20-alpine3.20
 
-WORKDIR /usr/src/app
+# Set working directory
+RUN mkdir -p /var/www/pokedex
+WORKDIR /var/www/pokedex
 
-# Copiar solo dependencias de producción
-COPY package.json yarn.lock ./
-RUN yarn install --production
+# Copiar el directorio y su contenido
+COPY . ./var/www/pokedex
+COPY package.json tsconfig.json tsconfig.build.json /var/www/pokedex/
+RUN yarn install --prod
+RUN yarn build
 
-# Copiar código compilado desde stage 'builder'
-COPY --from=builder /usr/src/app/dist ./dist
 
-# Copiar .env
-COPY .env .env
+# Dar permiso para ejecutar la applicación
+RUN adduser --disabled-password pokeuser
+RUN chown -R pokeuser:pokeuser /var/www/pokedex
+USER pokeuser
+
+# Limpiar el caché
+RUN yarn cache clean --force
 
 EXPOSE 3000
 
-CMD ["node", "dist/main"]
+CMD [ "yarn","start" ]
