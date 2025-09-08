@@ -1,0 +1,37 @@
+version: '3.8'
+services:
+  db:
+    image: mongo:5.0.30
+    restart: always
+    ports:
+      - 27017:27017
+    environment:
+      MONGO_INITDB_DATABASE: nest-pokemon
+    volumes:
+      - ./mongo:/data/db
+    networks:
+      - nest-network
+
+  app:
+    build:
+      context: .
+      target: development
+    restart: always
+    ports:
+      - '3000:3000'
+    environment:
+      - NODE_ENV=development
+      - MONGODB_URI=mongodb://db:27017/nest-pokemon
+      - PORT=3000
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    depends_on:
+      - db
+    command: yarn start:dev # Usando yarn en lugar de npm
+    networks:
+      - nest-network
+
+networks:
+  nest-network:
+    driver: bridge

@@ -20,8 +20,7 @@ export class PokemonService {
     @InjectModel(Pokemon.name) private readonly pokemonModel: Model<Pokemon>,
     private readonly configService: ConfigService,
   ) {
-    this.defaultLimit = configService.get<number>('defaultLimit')!;
-    // console.log({ defaultLimit: configService.get<number>('defaultLimit') });
+    this.defaultLimit = configService.get<number>('defaultlimit')!;
   }
   async create(createPokemonDto: CreatePokemonDto) {
     createPokemonDto.name = createPokemonDto.name.toLowerCase();
