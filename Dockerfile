@@ -1,24 +1,36 @@
-FROM node:20-alpine3.20
+# Stage de build
+FROM node:20-alpine3.20 AS builder
 
-# Set working directory
-RUN mkdir -p /var/www/pokedex
 WORKDIR /var/www/pokedex
 
-# Copiar el directorio y su contenido
-COPY . ./var/www/pokedex
-COPY package.json tsconfig.json tsconfig.build.json /var/www/pokedex/
-RUN yarn install --prod
+# Copiar dependencias
+COPY package.json yarn.lock tsconfig.json tsconfig.build.json ./
+
+# Instalar TODAS las dependencias (incluye devDependencies)
+RUN yarn install
+
+# Copiar el resto del código
+COPY . .
+
+# Compilar NestJS (usa @nestjs/cli desde devDependencies)
 RUN yarn build
 
 
-# Dar permiso para ejecutar la applicación
-RUN adduser --disabled-password pokeuser
-RUN chown -R pokeuser:pokeuser /var/www/pokedex
-USER pokeuser
+# Stage de producción
+FROM node:20-alpine3.20 AS production
 
-# Limpiar el caché
-RUN yarn cache clean --force
+WORKDIR /var/www/pokedex
+
+# Copiar dependencias de producción
+COPY package.json yarn.lock ./
+RUN yarn install --production
+
+# Copiar solo el código compilado
+COPY --from=builder /var/www/pokedex/dist ./dist
+
+# Copiar .env
+COPY .env .env
 
 EXPOSE 3000
 
-CMD [ "yarn","start" ]
+CMD ["node", "dist/main"]
