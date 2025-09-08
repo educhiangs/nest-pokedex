@@ -3,14 +3,14 @@ FROM node:20-alpine3.20 AS production
 
 WORKDIR /usr/src/app
 
+# Copiar solo dependencias de producción
 COPY package.json yarn.lock ./
-
 RUN yarn install --production
 
-# Copiar el código compilado
-COPY --from=development /usr/src/app/dist ./dist
+# Copiar código compilado desde stage 'builder'
+COPY --from=builder /usr/src/app/dist ./dist
 
-# Copiar .env (necesario para variables de entorno)
+# Copiar .env
 COPY .env .env
 
 EXPOSE 3000
